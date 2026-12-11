@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Text;
 
+// Нұсқа 3: AEROFLOT құрылымы
 struct Aeroflot
 {
     public string Destination;   // баратын пункті
@@ -17,6 +18,9 @@ class Program
 
     // Кесте жолының форматы
     const string Row = "| {0,-3} | {1,-22} | {2,-12} | {3,-14} |";
+
+    // Іздеу нәтижесі кестесінің жолы
+    const string FoundRow = "| {0,-12} | {1,-14} |";
 
     // Бос емес мәтінді оқу
     static string ReadText(string prompt)
@@ -52,7 +56,6 @@ class Program
         string header = string.Format(Row, "№", "Баратын пункті", "Рейс нөмірі", "Ұшақ типі");
         string line = new string('-', header.Length);
 
-        Console.WriteLine();
         Console.WriteLine(line);
         Console.WriteLine(header);
         Console.WriteLine(line);
@@ -61,6 +64,57 @@ class Program
             Console.WriteLine(Row, i + 1, flights[i].Destination, flights[i].FlightNumber, flights[i].PlaneType);
         }
         Console.WriteLine(line);
+    }
+
+    // Көпіршікті сұрыптау: рейс нөмірі бойынша өсу ретімен
+    static void BubbleSort(Aeroflot[] a)
+    {
+        for (int i = 0; i < a.Length - 1; i++)
+        {
+            for (int j = 0; j < a.Length - 1 - i; j++)
+            {
+                if (a[j].FlightNumber > a[j + 1].FlightNumber)
+                {
+                    // бүкіл құрылымды ауыстырамыз
+                    Aeroflot temp = a[j];
+                    a[j] = a[j + 1];
+                    a[j + 1] = temp;
+                }
+            }
+        }
+    }
+
+    // Енгізілген пунктке баратын рейстерді іздеу (нөмірі мен ұшақ типі)
+    static void SearchFlights(Aeroflot[] flights, string destination)
+    {
+        bool found = false;
+        string header = string.Format(FoundRow, "Рейс нөмірі", "Ұшақ типі");
+        string line = new string('-', header.Length);
+
+        for (int i = 0; i < flights.Length; i++)
+        {
+            if (string.Equals(flights[i].Destination, destination, StringComparison.OrdinalIgnoreCase))
+            {
+                if (!found)
+                {
+                    Console.WriteLine($"{destination} пунктіне баратын рейстер:");
+                    Console.WriteLine(line);
+                    Console.WriteLine(header);
+                    Console.WriteLine(line);
+                    found = true;
+                }
+                Console.WriteLine(FoundRow, flights[i].FlightNumber, flights[i].PlaneType);
+            }
+        }
+
+        if (found)
+        {
+            Console.WriteLine(line);
+        }
+        else
+        {
+            Console.WriteLine("табылмады");
+        }
     }
 
     static void Main()
@@ -91,6 +145,27 @@ class Program
             flights[i].PlaneType = ReadText("Ұшақ типі: ");
         }
 
+        Console.WriteLine();
+        Console.WriteLine("Енгізілген тізім:");
         PrintTable(flights);
+
+        BubbleSort(flights);
+
+        Console.WriteLine();
+        Console.WriteLine("Рейс нөмірі бойынша өсу ретімен сұрыпталған тізім:");
+        PrintTable(flights);
+
+        // Іздеу: бос Enter басқанша қайталанады
+        while (true)
+        {
+            Console.WriteLine();
+            Console.Write("Баратын пунктті енгізіңіз (аяқтау үшін бос Enter): ");
+            string destination = (Console.ReadLine() ?? "").Trim();
+            if (destination.Length == 0)
+            {
+                break;
+            }
+            SearchFlights(flights, destination);
+        }
     }
 }
